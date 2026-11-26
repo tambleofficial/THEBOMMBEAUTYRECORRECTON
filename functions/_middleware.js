@@ -5,7 +5,33 @@ const SEO_APEX = 'thebommrecorrection.co.kr';
 const SEO_BOT = /Yeti|NaverBot|Googlebot|Google-InspectionTool|AdsBot-Google|Storebot-Google|bingbot|BingPreview|msnbot|Daumoa|Daum|kakaotalk-scrap|Applebot|DuckDuckBot|YandexBot|Baiduspider|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|Pinterest/i;
 const SEO_PAGES = {"":{"file":"home","path":"/"},"recorrection":{"file":"recorrection","path":"/recorrection"},"portfolio":{"file":"portfolio","path":"/portfolio"},"caselab":{"file":"caselab","path":"/caselab"},"director":{"file":"director","path":"/director"},"consult":{"file":"consult","path":"/consult"}};
 // 페이지별 제목·설명 (비어 있으면 원래 값 유지)
-const SEO_META = {};
+const SEO_META = {
+ "": {
+  "title": "수원 눈썹문신 잔흔 수정·복원 | 더봄뷰티 리커렉션",
+  "desc": "붉게 남은 색, 회색빛 잔흔, 두껍게 남은 형태. 수원 더봄뷰티 리커렉션은 예전 눈썹문신과 반영구가 남은 상태를 먼저 확인하고 가능한 수정 방향을 상담합니다."
+ },
+ "recorrection": {
+  "title": "반영구 눈썹문신 잔흔 상태별 수정 안내 | 리커렉션",
+  "desc": "색 잔흔, 두꺼운 형태, 비대칭, 여러 번 진행한 이력까지 기존 반영구 상태별로 먼저 확인할 점과 수정 방향을 안내합니다. 수원 더봄뷰티 리커렉션."
+ },
+ "portfolio": {
+  "title": "눈썹문신 수정 전후 포트폴리오 | 더봄뷰티 리커렉션",
+  "desc": "더봄뷰티 리커렉션의 눈썹·입술·아이라인 반영구 수정 전후 사례입니다. 같은 기준으로 촬영한 사진으로 보여드립니다."
+ },
+ "caselab": {
+  "title": "반영구 잔흔 수정 실제 사례 분석 | 더봄뷰티 리커렉션",
+  "desc": "한 사례를 결과 사진 한 장으로 보지 않고, 남아 있던 잔흔과 형태, 피부 상태를 어떻게 확인했는지 단계별로 정리한 리커렉션 CASE LAB입니다."
+ },
+ "director": {
+  "title": "장형겸 대표원장 | 수원 반영구 수정·복원 리커렉션",
+  "desc": "더봄뷰티 리커렉션 장형겸 대표원장을 소개합니다. 무조건 바꾸기보다 지금 가능한 범위를 정확하게 설명하는 상담 기준과 경력을 확인하세요."
+ },
+ "consult": {
+  "title": "수원 반영구 잔흔 상담 신청 | 더봄뷰티 리커렉션",
+  "desc": "예전 반영구 때문에 고민이라면 현재 상태 사진으로 먼저 상담하세요. 수원 팔달로 69, 월–금 10:00–19:00, 토 10:00–18:00. 상담 순서와 준비할 내용을 안내합니다."
+ }
+};
+const SEO_SCHEMA = "{\"@context\":\"https://schema.org\",\"@type\":\"BeautySalon\",\"name\":\"더봄뷰티 리커렉션 THE BOMM BEAUTY RE:CORRECTION\",\"url\":\"https://thebommrecorrection.co.kr/\",\"telephone\":\"+82-10-4131-2490\",\"image\":\"https://thebommrecorrection.co.kr/assets/logo-dark.png\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"팔달로 69, 1동 403호 (고등동, 수원라임스퀘어)\",\"addressLocality\":\"수원시 팔달구\",\"addressRegion\":\"경기도\",\"postalCode\":\"16452\",\"addressCountry\":\"KR\"},\"openingHoursSpecification\":[{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\"],\"opens\":\"10:00\",\"closes\":\"19:00\"},{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":\"Saturday\",\"opens\":\"10:00\",\"closes\":\"18:00\"}],\"sameAs\":[\"https://www.instagram.com/thebomm_beauty\",\"https://thebommbeauty.co.kr/\"]}";
 const seoEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function seoKey(p) { return p.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, ''); }
 function seoSetMeta(html, attr, name, content) {
@@ -30,6 +56,7 @@ function seoFix(html, key) {
     html = seoSetMeta(html, 'name', 'description', m.desc);
     html = seoSetMeta(html, 'property', 'og:description', m.desc);
   }
+  if (!/application\/ld\+json/i.test(html)) html = html.replace(/<\/head>/i, '<script type="application/ld+json">' + SEO_SCHEMA + '</script>\n</head>');
   return html;
 }
 

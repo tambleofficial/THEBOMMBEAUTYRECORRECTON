@@ -66,7 +66,7 @@ function seoFix(html, key) {
 const SSR_ROOT = 'dc-root';
 // 미리 그린 본문은 PC 폭으로 그려져 있어서, 모바일에서 화면이 바뀌기 전 잠깐 동안 PC 전용 요소만 가립니다.
 const SSR_MCSS = '#sj-ssr header nav';
-const SSR_SWAP = '<script>(function(){var T=0,mo;function n(e){return e?(e.textContent||"").replace(/\\s+/g,"").length:0}function done(){var s=document.getElementById("sj-ssr");if(s){s.remove();try{performance.mark("sj-ssr-done")}catch(e){}}document.documentElement.classList.remove("sj-ssr-on");if(mo)mo.disconnect()}function go(){var s=document.getElementById("sj-ssr");if(!s)return done();if(!T)T=n(s);var r=document.getElementById(SSR_ROOT_ID);if(r&&n(r)>=T*0.6)done()}document.addEventListener("DOMContentLoaded",function(){mo=new MutationObserver(go);mo.observe(document.body,{childList:true,subtree:true});go();setTimeout(function(){var r=document.getElementById(SSR_ROOT_ID);if(r&&n(r)>200)done()},6000)})})();</script>';
+const SSR_SWAP = '<script>(function(){document.documentElement.classList.add("sj-ssr-js");var T=0,mo;function n(e){return e?(e.textContent||"").replace(/\\s+/g,"").length:0}function done(){var s=document.getElementById("sj-ssr");if(s){s.remove();try{performance.mark("sj-ssr-done")}catch(e){}}document.documentElement.classList.remove("sj-ssr-on","sj-ssr-js");if(mo)mo.disconnect()}function go(){var s=document.getElementById("sj-ssr");if(!s)return done();if(!T)T=n(s);var r=document.getElementById(SSR_ROOT_ID);if(r&&n(r)>=T*0.6)done()}document.addEventListener("DOMContentLoaded",function(){mo=new MutationObserver(go);mo.observe(document.body,{childList:true,subtree:true});go();setTimeout(function(){var r=document.getElementById(SSR_ROOT_ID);if(r&&n(r)>200)done()},6000)})})();</script>';
 async function addSsr(ctx, url, key, html) {
   try {
     const r = await ctx.env.ASSETS.fetch(new URL('/seo/' + key, url));
@@ -82,7 +82,7 @@ async function addSsr(ctx, url, key, html) {
     body = body.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<\/?x-dc[^>]*>/gi, '')
       .replace(new RegExp(' id="' + SSR_ROOT + '"'), ' data-ssr-root="1"');
     const swap = SSR_SWAP.replace(/SSR_ROOT_ID/g, JSON.stringify(SSR_ROOT));
-    html = html.replace(/<\/head>/i, () => css + '<style>html.sj-ssr-on x-dc{display:none}' + (SSR_MCSS ? '@media (max-width:759.98px){' + SSR_MCSS + '{display:none!important}}' : '') + '</style>' + swap + '</head>');
+    html = html.replace(/<\/head>/i, () => css + '<style>html.sj-ssr-on x-dc{display:none}html.sj-ssr-js #sj-ssr{position:absolute;top:0;left:0;right:0;z-index:1}' + (SSR_MCSS ? '@media (max-width:759.98px){' + SSR_MCSS + '{display:none!important}}' : '') + '</style>' + swap + '</head>');
     html = html.replace(/<html([^>]*)>/i, (m, a) => '<html' + a + ' class="sj-ssr-on">');
     const at = html.search(/<x-dc[\s>]/i);
     if (at < 0) return html;
